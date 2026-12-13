@@ -6,10 +6,6 @@ speech-to-text server, and shows the captions in a web page in near real time.
 
 > **Status: early development (0.1.x).** It works and is in daily use on one system, but expect rough edges and changes.
 
-![SDIscribe web page: 16 channel meters, channel presets, Whisper server box and live captions](docs/screenshot.png)
-
-On a live SDI input (2 channels, CPU and GPU load in the header):
-
 ![SDIscribe on a live DeckLink input: signal present, CPU and GPU meters, captions](docs/screenshot-live.png)
 
 - English transcription (uses `language=en`, works best with `.en` models)
