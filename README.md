@@ -30,7 +30,7 @@ You need a computer with a Blackmagic DeckLink card, the **Blackmagic Desktop Vi
 2. Install it (this also starts the service and enables it at boot):
 
    ```sh
-   sudo apt install ./sdiscribe_0.1.1_amd64.deb
+   sudo apt install ./sdiscribe_0.1.2_amd64.deb
    ```
 
 3. Open `http://<your computer>:8300/` in a browser. You will see the meters and the audio channels.
@@ -76,7 +76,7 @@ DECKLINK_SDK_DIR=/path/to/LinuxSDK ./build.sh       # default: $HOME/LinuxSDK
 
 This builds `build/sdiscribe` (the app) and `build/sdiscribe_test` (prints per-channel levels and can dump WAV files;
 `--list` shows the cards). There is also a `CMakeLists.txt`. To build the package yourself:
-`DECKLINK_SDK_DIR=/path/to/LinuxSDK VERSION=0.1.1 packaging/build-deb.sh` (output in `build/`).
+`DECKLINK_SDK_DIR=/path/to/LinuxSDK VERSION=0.1.2 packaging/build-deb.sh` (output in `build/`).
 
 | Option | Meaning |
 | --- | --- |

@@ -49,7 +49,7 @@ static const char* kIndexHtml = R"HTML(<!doctype html>
 <header><h1>SDIscribe</h1><span id="status" class="pill">connecting&hellip;</span><span id="fmt" class="pill" hidden></span>
   <span class="sys">
     <span class="m" id="mcpu" hidden title="Processor load of this whole machine, all cores together"><span>CPU</span><span class="bar"><span class="fill"></span></span><b>0%</b></span>
-    <span class="m" id="mgpu" hidden title="Load of the NVIDIA graphics card (shared with any other program using it)"><span>GPU</span><span class="bar"><span class="fill"></span></span><b>0%</b></span>
+    <span class="m" id="mgpu" hidden title="Peak load of the NVIDIA graphics card over the last 2 seconds (the card is shared with any other program using it)"><span>GPU</span><span class="bar"><span class="fill"></span></span><b>0%</b></span>
   </span></header>
 <main>
   <section class="card">

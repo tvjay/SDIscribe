@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 tvjay
 # Build build/sdiscribe_<version>_<arch>.deb. Run on Debian/Ubuntu with g++, dpkg-deb and the DeckLink SDK headers.
-#   VERSION=0.1.1 DECKLINK_SDK_DIR=/path/to/LinuxSDK ./packaging/build-deb.sh
+#   VERSION=0.1.2 DECKLINK_SDK_DIR=/path/to/LinuxSDK ./packaging/build-deb.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.1.1}"
+VERSION="${VERSION:-0.1.2}"
 ARCH="$(dpkg --print-architecture)"
 VERSION="$VERSION" ./build.sh
 

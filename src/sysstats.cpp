@@ -4,8 +4,10 @@
 
 #include <dlfcn.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <deque>
 
 namespace {
 
@@ -59,8 +61,25 @@ void SysStats::run() {
   Nvml nvml;
   unsigned long long busy0 = 0, total0 = 0;
   bool have0 = readCpuTicks(busy0, total0);
-  while (!stop_) {
-    for (int i = 0; i < 10 && !stop_; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  std::deque<float> gpuRecent;  // GPU readings from the last kGpuPeakSeconds, one every 250 ms
+  const size_t keep = (size_t)(kGpuPeakSeconds * 4);
+  for (int tick = 1; !stop_; ++tick) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(250));
+
+    // GPU: short bursts (Whisper works on a chunk for about a second) are easy to miss, so sample often and
+    // show the highest reading of the last few seconds.
+    const float g = nvml.ok() ? nvml.percent() : -1.f;
+    if (g < 0) {
+      gpuRecent.clear();
+      gpu_ = -1.f;
+    } else {
+      gpuRecent.push_back(g);
+      while (gpuRecent.size() > keep) gpuRecent.pop_front();
+      gpu_ = *std::max_element(gpuRecent.begin(), gpuRecent.end());
+    }
+
+    // CPU: average over the last second
+    if (tick % 4 != 0) continue;
     unsigned long long busy = 0, total = 0;
     if (have0 && readCpuTicks(busy, total) && total > total0) {
       cpu_ = 100.f * (float)(busy - busy0) / (float)(total - total0);
@@ -69,6 +88,5 @@ void SysStats::run() {
     } else {
       have0 = readCpuTicks(busy0, total0);
     }
-    gpu_ = nvml.ok() ? nvml.percent() : -1.f;
   }
 }
