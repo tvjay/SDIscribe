@@ -19,9 +19,14 @@
 #include <thread>
 #include <vector>
 
+#ifndef SDISCRIBE_VERSION
+#define SDISCRIBE_VERSION "dev"  // set at build time: VERSION=1.0.0 ./build.sh
+#endif
+
 #include "audio_source.h"
 #include "captioner.h"
 #include "http_server.h"
+#include "sysstats.h"
 #include "web_ui.h"
 
 namespace {
@@ -89,6 +94,7 @@ struct App {
   std::string format;
   std::atomic<float> level[16];
   std::atomic<float> selLevel{0.f};
+  SysStats sys;  // CPU and GPU load for the header meters
   std::atomic<float> gainDb{0.f}, gainLin{1.f};  // boost applied to the selected mix before the meter and Whisper
   std::atomic<int64_t> lastAudioMs{0};  // steady-clock ms of the last audio packet (0 = none yet)
 
@@ -169,7 +175,8 @@ struct App {
       snprintf(b, sizeof b, "%s%.1f", c ? "," : "", stale ? -99.f : toDb(level[c]));
       j += b;
     }
-    snprintf(b, sizeof b, "],\"sel\":%.1f,\"gain\":%.0f,\"channels\":%d", stale ? -99.f : toDb(selLevel), gainDb.load(), reqChannels.load());
+    snprintf(b, sizeof b, "],\"sel\":%.1f,\"gain\":%.0f,\"channels\":%d,\"cpu\":%.0f,\"gpu\":%.0f", stale ? -99.f : toDb(selLevel),
+             gainDb.load(), reqChannels.load(), sys.cpu(), sys.gpu());
     j += b;
     if (cap) {
       Captioner::Status w = cap->status();
@@ -228,7 +235,16 @@ int main(int argc, char** argv) {
       app.gainDb = db;
       app.gainLin = std::pow(10.f, db / 20.f);
     }
-    else { fprintf(stderr, "unknown option %s\n", a.c_str()); return 2; }
+    else if (a == "--version") { printf("sdiscribe %s\n", SDISCRIBE_VERSION); return 0; }
+    else if (a == "--help" || a == "-h") {
+      printf("sdiscribe %s: live captions from SDI audio\n"
+             "usage: sdiscribe [--port 8300] [--device 1] [--channels 2|8|16] [--gain dB] [--max-seg S]\n"
+             "                 [--backend http://host:8080] [--log-dir DIR] [--settings FILE] [--wav FILE]\n"
+             "Then open http://<this machine>:8300/ in a browser. See /usr/share/doc/sdiscribe/README.md\n",
+             SDISCRIBE_VERSION);
+      return 0;
+    }
+    else { fprintf(stderr, "unknown option %s (try --help)\n", a.c_str()); return 2; }
   }
   signal(SIGINT, [](int) { g_stop = true; });
   signal(SIGTERM, [](int) { g_stop = true; });
@@ -349,13 +365,27 @@ int main(int argc, char** argv) {
     r.headers = "Content-Disposition: attachment; filename=\"captions.txt\"\r\n";
     return r;
   });
-  // SRT of the recent captions (last 500). Times start at 00:00:00 at the first caption, or at ?origin=<epoch seconds>
-  // (e.g. the moment a recording started) so the file lines up with that recording.
+  // SRT of the recent captions (last 500). By default the times are the real time of day (this machine's local
+  // clock), the same as the daily .srt files, so a cue at 14:03:22 was spoken at 14:03:22.
+  //   ?origin=<epoch seconds>  makes 00:00:00 that moment instead (e.g. when a recording started)
+  //   ?zero=1                  makes 00:00:00 the start of the first caption
   http.route("/api/captions.srt", [&](const HttpRequest& r) {
     const std::vector<Caption> caps = app.cap->since(0, 500);
     auto it = r.query.find("origin");
     const double originSec = it == r.query.end() ? 0.0 : atof(it->second.c_str());
-    const long long origin = originSec > 0 ? (long long)(originSec * 1000.0) : (caps.empty() ? 0 : caps.front().startMs);
+    long long origin = 0;
+    if (originSec > 0) origin = (long long)(originSec * 1000.0);
+    else if (!caps.empty()) {
+      if (r.query.count("zero")) origin = caps.front().startMs;
+      else {  // local midnight of the day of the first caption
+        time_t t = (time_t)(caps.front().startMs / 1000);
+        tm lt;
+        localtime_r(&t, &lt);
+        lt.tm_hour = lt.tm_min = lt.tm_sec = 0;
+        lt.tm_isdst = -1;
+        origin = (long long)mktime(&lt) * 1000LL;
+      }
+    }
     std::string out;
     long long prevEnd = 0;
     int n = 0;

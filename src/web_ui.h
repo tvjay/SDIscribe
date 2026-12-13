@@ -10,7 +10,11 @@ static const char* kIndexHtml = R"HTML(<!doctype html>
           --ok:#3fb950; --warn:#d29922; --bad:#f85149; --accent:#4c9eff; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui, sans-serif; }
-  header { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--line); }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--line); }
+  .sys { margin-left:auto; display:flex; gap:18px; align-items:center; }
+  .sys .m { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--dim); }
+  .sys .m .bar { width:72px; height:8px; }
+  .sys .m b { font-weight:400; color:var(--fg); font-variant-numeric:tabular-nums; min-width:34px; text-align:right; }
   h1 { font-size:18px; margin:0; font-weight:600; }
   h2 { font-size:14px; margin:0 0 12px; font-weight:600; }
   h2 small { color:var(--dim); font-weight:400; margin-left:8px; }
@@ -40,7 +44,11 @@ static const char* kIndexHtml = R"HTML(<!doctype html>
   #wstat.bad { color:var(--bad); } #wstat.live { color:var(--ok); }
 </style></head>
 <body>
-<header><h1>SDIscribe</h1><span id="status" class="pill">connecting&hellip;</span><span id="fmt" class="pill" hidden></span></header>
+<header><h1>SDIscribe</h1><span id="status" class="pill">connecting&hellip;</span><span id="fmt" class="pill" hidden></span>
+  <span class="sys">
+    <span class="m" id="mcpu" hidden title="Processor load of this whole machine, all cores together"><span>CPU</span><span class="bar"><span class="fill"></span></span><b>0%</b></span>
+    <span class="m" id="mgpu" hidden title="Load of the NVIDIA graphics card (shared with any other program using it)"><span>GPU</span><span class="bar"><span class="fill"></span></span><b>0%</b></span>
+  </span></header>
 <main>
   <section class="card">
     <div class="row">
@@ -72,7 +80,7 @@ static const char* kIndexHtml = R"HTML(<!doctype html>
   <section class="card">
     <div class="row" style="justify-content:space-between; margin-bottom:12px">
       <h2 style="margin:0">Captions <small id="wstat">connecting&hellip;</small></h2>
-      <span class="row"><button id="pause">Pause</button><button id="clear">Clear</button><button id="dl" title="Download the most recent 500 captions as a text file">Download .txt</button><button id="dlsrt" title="Download the most recent 500 captions as an SRT subtitle file">Download .srt</button></span>
+      <span class="row"><button id="pause">Pause</button><button id="clear">Clear</button><button id="dl" title="Download the most recent 500 captions as a text file">Download .txt</button><button id="dlsrt" title="Download the most recent 500 captions as an SRT subtitle file. Times are the real time of day (this machine's clock), the same as the daily .srt files.">Download .srt</button><button id="dlsrt0" title="Same, but the first caption starts at 00:00:00 (for lining up with a recording that starts at the first caption)">.srt from 0</button></span>
     </div>
     <div id="captions"><div class="dim" id="caphint">Waiting for speech on the ticked channels&hellip;</div></div>
   </section>
@@ -154,7 +162,19 @@ async function applyBackend(force) {
 $('wapply').onclick = () => applyBackend(false);
 $('wurl').addEventListener('keydown', e => { if (e.key === 'Enter') applyBackend(false); });
 
+// CPU / GPU load meters in the header. A meter stays hidden when its value is not available (no NVIDIA GPU, not sampled yet).
+function setLoad(id, v) {
+  const m = $(id);
+  m.hidden = v === undefined || v < 0;
+  if (m.hidden) return;
+  const f = m.querySelector('.fill');
+  f.style.transform = 'scaleX(' + Math.min(1, v / 100) + ')';
+  f.className = v >= 90 ? 'fill clip' : v >= 70 ? 'fill hot' : 'fill';
+  m.querySelector('b').textContent = Math.round(v) + '%';
+}
+
 function render(s) {
+  setLoad('mcpu', s.cpu); setLoad('mgpu', s.gpu);
   if (s.backend && document.activeElement !== $('wurl')) $('wurl').value = s.backend.replace(/^http:\/\//, '');
   if (document.activeElement !== $('chn')) $('chn').value = s.nch || s.channels;  // actual count once audio flows
   nch = s.nch || s.channels || 16;
@@ -210,6 +230,7 @@ $('pause').onclick = () => fetch('/api/captions_enable?on=' + (paused ? 1 : 0), 
 $('clear').onclick = () => { $('captions').innerHTML = ''; };
 $('dl').onclick = () => { window.location = '/api/captions.txt'; };
 $('dlsrt').onclick = () => { window.location = '/api/captions.srt'; };
+$('dlsrt0').onclick = () => { window.location = '/api/captions.srt?zero=1'; };
 async function pollCaptions() {
   try {
     const j = await (await fetch('/api/captions?since=' + lastCap)).json();

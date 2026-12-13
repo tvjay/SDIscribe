@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build without cmake: ./build.sh   (override SDK location with DECKLINK_SDK_DIR=/path/to/sdk)
+# Build without cmake: ./build.sh   (override SDK location with DECKLINK_SDK_DIR=/path/to/sdk, version with VERSION=1.0.0)
 set -euo pipefail
 SDK="${DECKLINK_SDK_DIR:-$HOME/LinuxSDK}/include"
 cd "$(dirname "$0")"
 mkdir -p build
 COMMON=(-std=c++17 -O2 -Wall -Isrc -I"$SDK" src/decklink_source.cpp src/wav_source.cpp "$SDK/DeckLinkAPIDispatch.cpp" -lpthread -ldl)
 g++ src/main.cpp "${COMMON[@]}" -o build/sdiscribe_test
-g++ src/web_main.cpp src/http_server.cpp src/captioner.cpp "${COMMON[@]}" -o build/sdiscribe
+g++ -DSDISCRIBE_VERSION="\"${VERSION:-dev}\"" src/web_main.cpp src/http_server.cpp src/captioner.cpp src/sysstats.cpp "${COMMON[@]}" -o build/sdiscribe
 echo "built: build/sdiscribe_test build/sdiscribe"

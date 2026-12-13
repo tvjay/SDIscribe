@@ -35,6 +35,7 @@ add_executable(sdiscribe
   src/web_main.cpp
   src/http_server.cpp
   src/captioner.cpp
+  src/sysstats.cpp
   src/decklink_source.cpp
   src/wav_source.cpp
   ${_dl_dispatch0})

@@ -1,0 +1,19 @@
+Package: sdiscribe
+Version: @VERSION@
+Section: video
+Priority: optional
+Architecture: @ARCH@
+Depends: @DEPENDS@
+Recommends: desktopvideo
+Installed-Size: @SIZE@
+Maintainer: tvjay <noreply@github.com>
+Homepage: https://github.com/tvjay/SDIscribe
+Description: Live captions from SDI audio (Blackmagic DeckLink and Whisper)
+ SDIscribe takes the audio embedded in an SDI signal through a Blackmagic
+ DeckLink card, sends the channels you choose to a Whisper speech-to-text
+ server, and shows the captions in a web page in near real time. Captions are
+ saved per day as .log and .srt files and can be downloaded from the page.
+ .
+ It needs the Blackmagic Desktop Video driver (from Blackmagic Design, not
+ part of Debian) and a Whisper server. The command sdiscribe-install-whisper
+ builds and installs one on this computer.

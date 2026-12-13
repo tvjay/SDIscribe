@@ -1,0 +1,22 @@
+[Unit]
+Description=SDIscribe: live captions from SDI audio
+Documentation=https://github.com/tvjay/SDIscribe
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=sdiscribe
+Group=sdiscribe
+# Defaults; /etc/sdiscribe/sdiscribe.conf overrides them
+Environment=PORT=8300 DEVICE=1 CHANNELS=2 GAIN=0 MAX_SEG=5 BACKEND=http://127.0.0.1:8080
+EnvironmentFile=-/etc/sdiscribe/sdiscribe.conf
+# Captions (.log/.srt) and the settings saved from the web page live in /var/lib/sdiscribe
+StateDirectory=sdiscribe
+WorkingDirectory=/var/lib/sdiscribe
+ExecStart=/usr/bin/sdiscribe --port ${PORT} --device ${DEVICE} --channels ${CHANNELS} --gain ${GAIN} --max-seg ${MAX_SEG} --backend ${BACKEND} --log-dir /var/lib/sdiscribe/captions --settings /var/lib/sdiscribe/sdiscribe.conf
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

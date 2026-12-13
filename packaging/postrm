@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi
+if [ "$1" = purge ]; then
+  echo "SDIscribe: saved captions and settings are kept in /var/lib/sdiscribe. Delete that folder (and the sdiscribe user) by hand if you no longer want them."
+fi
+exit 0

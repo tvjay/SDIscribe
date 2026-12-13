@@ -1,0 +1,29 @@
+#!/bin/sh
+set -e
+case "$1" in
+configure)
+  if ! getent passwd sdiscribe >/dev/null 2>&1; then
+    adduser --system --group --home /var/lib/sdiscribe --no-create-home --gecos "SDIscribe" sdiscribe
+  fi
+  if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+    systemctl enable sdiscribe.service >/dev/null 2>&1 || true
+    systemctl restart sdiscribe.service || echo "sdiscribe: the service did not start; see: journalctl -u sdiscribe"
+  fi
+  PORT=8300
+  if [ -r /etc/sdiscribe/sdiscribe.conf ]; then . /etc/sdiscribe/sdiscribe.conf || true; fi
+  cat <<MSG
+
+SDIscribe is installed and running. Open  http://$(hostname -f 2>/dev/null || hostname):${PORT}/  in a browser.
+
+Next steps:
+  1. Whisper (the speech-to-text server) is needed for captions. If you have none yet, run:
+       sudo sdiscribe-install-whisper cpu      (or "gpu" with an NVIDIA card and CUDA)
+     then set its address in the "Whisper server" box on the page.
+  2. Settings (input number, channels, port): /etc/sdiscribe/sdiscribe.conf
+  3. The DeckLink input needs the Blackmagic Desktop Video driver (blackmagicdesign.com/support).
+
+MSG
+  ;;
+esac
+exit 0
