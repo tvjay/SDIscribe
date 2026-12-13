@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 tvjay
 // sdiscribe: live captions from SDI audio. Web GUI with channel meters, channel selection and input switching;
 // the selected audio is sent to a Whisper server and the captions are shown, saved and exportable (.txt, .srt).
 //
@@ -20,7 +22,7 @@
 #include <vector>
 
 #ifndef SDISCRIBE_VERSION
-#define SDISCRIBE_VERSION "dev"  // set at build time: VERSION=0.1.0 ./build.sh
+#define SDISCRIBE_VERSION "dev"  // set at build time: VERSION=0.1.1 ./build.sh
 #endif
 
 #include "audio_source.h"

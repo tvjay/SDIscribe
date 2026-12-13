@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 tvjay
 // DeckLink SDI capture: embedded audio -> AudioCallback.
 // Written against the Blackmagic DeckLink SDK 12+ Linux API (IDeckLinkInput, format detection).
 #include <atomic>

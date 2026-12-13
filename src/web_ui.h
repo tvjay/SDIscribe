@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 tvjay
 #pragma once
 
 // Single-page UI served at "/". Plain HTML/CSS/JS, no external resources (works offline on the LAN).

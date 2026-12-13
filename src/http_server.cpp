@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 tvjay
 #include "http_server.h"
 
 #include <arpa/inet.h>

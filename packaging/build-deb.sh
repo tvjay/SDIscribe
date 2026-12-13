@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 tvjay
 # Build build/sdiscribe_<version>_<arch>.deb. Run on Debian/Ubuntu with g++, dpkg-deb and the DeckLink SDK headers.
-#   VERSION=0.1.0 DECKLINK_SDK_DIR=/path/to/LinuxSDK ./packaging/build-deb.sh
+#   VERSION=0.1.1 DECKLINK_SDK_DIR=/path/to/LinuxSDK ./packaging/build-deb.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-0.1.1}"
 ARCH="$(dpkg --print-architecture)"
 VERSION="$VERSION" ./build.sh
 
@@ -25,12 +27,21 @@ install -m644 whisper-setup/README.md "$PKG/usr/share/sdiscribe/whisper-setup/RE
 ln -s ../share/sdiscribe/whisper-setup/install-whisper.sh "$PKG/usr/bin/sdiscribe-install-whisper"
 ln -s ../share/sdiscribe/whisper-setup/smoke-test.sh "$PKG/usr/bin/sdiscribe-whisper-test"
 install -m644 README.md "$PKG/usr/share/doc/sdiscribe/README.md"
-{
-  echo "SDIscribe, https://github.com/tvjay/SDIscribe"
-  echo "Copyright (c) 2026 tvjay"
-  echo
-  if [ -f LICENSE ]; then cat LICENSE; else echo "No license has been chosen for this software yet."; fi
-} > "$PKG/usr/share/doc/sdiscribe/copyright"
+cat > "$PKG/usr/share/doc/sdiscribe/copyright" <<'COPYRIGHT'
+SDIscribe, https://github.com/tvjay/SDIscribe
+Copyright (c) 2026 tvjay
+
+This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+On Debian systems, the complete text of the GNU General Public License version 3
+is in /usr/share/common-licenses/GPL-3
+COPYRIGHT
 chmod 644 "$PKG/usr/share/doc/sdiscribe/copyright"
 
 SIZE="$(du -sk --exclude=DEBIAN "$PKG" | cut -f1)"

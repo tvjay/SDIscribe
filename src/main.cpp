@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 tvjay
 // sdiscribe_test: verify SDI audio de-embedding. Prints per-channel peak meters once a second and
 // optionally writes each channel to a mono 48 kHz WAV so you can listen and find the speech channel.
 //

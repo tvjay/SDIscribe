@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 tvjay
 // Whole-machine CPU and GPU load for the meters in the page header. Sampled once a second by a small thread.
 #pragma once
 #include <atomic>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 tvjay
 #pragma once
 // Turns a mono 48 kHz audio stream into captions:
 //   feed() -> 16 kHz resample -> energy VAD -> speech segments -> whisper-server /inference -> text

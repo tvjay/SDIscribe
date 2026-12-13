@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Build without cmake: ./build.sh   (override SDK location with DECKLINK_SDK_DIR=/path/to/sdk, version with VERSION=0.1.0)
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 tvjay
+# Build without cmake: ./build.sh   (override SDK location with DECKLINK_SDK_DIR=/path/to/sdk, version with VERSION=0.1.1)
 set -euo pipefail
 SDK="${DECKLINK_SDK_DIR:-$HOME/LinuxSDK}/include"
 cd "$(dirname "$0")"

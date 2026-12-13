@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 tvjay
 cmake_minimum_required(VERSION 3.16)
 project(sdiscribe CXX)
 

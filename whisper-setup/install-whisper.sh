@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 tvjay
 # Build whisper.cpp + download an English model + install whisper-server as a systemd service.
 # Usage:
 #   sudo ./install-whisper.sh gpu            # NVIDIA GPU host (CUDA), model ggml-large-v3-turbo

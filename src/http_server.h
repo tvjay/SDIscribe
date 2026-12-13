@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 tvjay
 #pragma once
 // Tiny dependency-free HTTP/1.1 server (POSIX sockets): plain routes plus Server-Sent Events.
 #include <atomic>

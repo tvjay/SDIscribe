@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 tvjay
 // Test source: plays a 48 kHz 16-bit PCM WAV file through the same callback as the card,
 // at real-time speed, so the pipeline can be developed without SDI hardware.
 #include <atomic>

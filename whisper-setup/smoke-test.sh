@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 tvjay
 # Usage: ./smoke-test.sh <host:port> [file.wav]
 # Sends a WAV to whisper-server and prints the transcript and the real-time factor.
 # RTF must be well under 1.0 (e.g. < 0.5) for live use; if not, use a smaller/quantized model.
