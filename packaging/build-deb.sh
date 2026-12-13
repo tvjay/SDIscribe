@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build build/sdiscribe_<version>_<arch>.deb. Run on Debian/Ubuntu with g++, dpkg-deb and the DeckLink SDK headers.
-#   VERSION=1.0.0 DECKLINK_SDK_DIR=/path/to/LinuxSDK ./packaging/build-deb.sh
+#   VERSION=0.1.0 DECKLINK_SDK_DIR=/path/to/LinuxSDK ./packaging/build-deb.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-0.1.0}"
 ARCH="$(dpkg --print-architecture)"
 VERSION="$VERSION" ./build.sh
 

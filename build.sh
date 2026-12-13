@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build without cmake: ./build.sh   (override SDK location with DECKLINK_SDK_DIR=/path/to/sdk, version with VERSION=1.0.0)
+# Build without cmake: ./build.sh   (override SDK location with DECKLINK_SDK_DIR=/path/to/sdk, version with VERSION=0.1.0)
 set -euo pipefail
 SDK="${DECKLINK_SDK_DIR:-$HOME/LinuxSDK}/include"
 cd "$(dirname "$0")"

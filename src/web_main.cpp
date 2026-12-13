@@ -20,7 +20,7 @@
 #include <vector>
 
 #ifndef SDISCRIBE_VERSION
-#define SDISCRIBE_VERSION "dev"  // set at build time: VERSION=1.0.0 ./build.sh
+#define SDISCRIBE_VERSION "dev"  // set at build time: VERSION=0.1.0 ./build.sh
 #endif
 
 #include "audio_source.h"
